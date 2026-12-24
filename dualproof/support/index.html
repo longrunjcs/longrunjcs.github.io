@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DualProof — Support</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0E1114;
+      color: #E9ECEF;
+      line-height: 1.65;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 32px 18px 56px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand {
+      display: inline-block;
+      background: #F5B700;
+      color: #14170F;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+    select {
+      background: #1B2129;
+      color: #E9ECEF;
+      border: 1px solid #2D3643;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    h1 { font-size: 26px; margin: 14px 0 6px; }
+    .card {
+      background: #161B21;
+      border: 1px solid #2B3440;
+      border-radius: 12px;
+      padding: 16px 18px;
+      margin: 16px 0;
+    }
+    h2 { font-size: 15.5px; color: #F5B700; margin: 0 0 6px; }
+    p { color: #CBD2D9; font-size: 14px; margin: 0; }
+    a { color: #F5B700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span class="brand" id="sBrand">DualProof Support</span>
+      <select id="langSel" aria-label="Language">
+        <option value="en">English</option>
+        <option value="zh">简体中文</option>
+        <option value="zh_Hant">繁體中文</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+    <h1 id="sTitle">Help &amp; FAQ</h1>
+
+    <div class="card">
+      <h2 id="q1">How do I verify an evidence file or PDF report?</h2>
+      <p id="a1">Scan the QR code on the PDF report (or open the <a href="../verify/">local SHA-256 verifier</a>) and drop the received photo or video. Everything runs locally in your browser; files are never uploaded.</p>
+    </div>
+
+    <div class="card">
+      <h2 id="q2">What does RFC 3161 TSA Anchored mean?</h2>
+      <p id="a2">It means the SHA-256 manifest digest was cryptographically signed by an independent public Timestamping Authority (such as FreeTSA or DigiCert). This provides third-party proof of when the digest existed, independent of the device clock.</p>
+    </div>
+
+    <div class="card">
+      <h2 id="q3">How do I share a single dual-lens video?</h2>
+      <p id="a3">Open any dual-lens record in the <strong>Projects</strong> tab and tap <strong>Export PiP Video</strong> or <strong>Export Split-Screen Video</strong>. DualProof renders a shareable <code>.mp4</code> without altering the original sealed tracks or SHA-256 hashes.</p>
+    </div>
+
+    <div class="card">
+      <h2 id="q4">How do I back up evidence safely?</h2>
+      <p id="a4">Use <strong>Export Case ZIP</strong> in Projects or Reports to bundle the PDF report, original media tracks, manifests, and <code>.tsr</code> tokens into a single archive that you can save directly to iCloud Drive, AirDrop, or email.</p>
+    </div>
+
+    <div class="card">
+      <h2 id="q5">Contact</h2>
+      <p id="a5">Need help or want to report a bug? Open a ticket at <a href="https://github.com/longrunjcs/dualproof/issues">github.com/longrunjcs/dualproof/issues</a>.</p>
+    </div>
+
+    <p style="color:#9AA5B1;font-size:12px;margin-top:24px;" id="sFoot">
+      <a href="../privacy/">Privacy Policy</a> &nbsp;·&nbsp; <a href="../verify/">SHA-256 Verifier</a>
+    </p>
+  </div>
+  <script>
+    const D = {
+      en: null,
+      zh: {
+        brand: 'DualProof 技术支持', title: '帮助与常见问题',
+        q1: '如何核验一份证据文件或 PDF 报告？',
+        a1: '扫描 PDF 报告上的二维码（或打开 <a href="../verify/">本地 SHA-256 核验台</a>），将收到的照片、视频、案卷 ZIP 或 .tsr 拖入页面即可。全程在浏览器本地计算，绝不上传文件。',
+        q2: '「RFC 3161 权威时间戳」代表什么？',
+        a2: '表示证据清单的 SHA-256 摘要已由独立公共时间戳机构（FreeTSA 或 DigiCert）密码学签章，可独立于手机系统时间证明该证据在签发时刻已存在。',
+        q3: '如何把双摄视频合成单文件分享？',
+        a3: '在<strong>项目库</strong>中打开任意双摄记录，点击<strong>导出画中画视频</strong>或<strong>导出分屏视频</strong>，即可生成可分享的 <code>.mp4</code>，绝不改动原始封印轨道及哈希。',
+        q4: '如何安全备份全部取证数据？',
+        a4: '在项目库或报告页使用<strong>导出案卷 ZIP</strong>（或在设置中全库备份），将 PDF 报告、原始音视频、清单与 <code>.tsr</code> 打包保存到 iCloud 云盘、隔空投送或邮件。',
+        q5: '联系我们',
+        a5: '需要帮助或反馈问题？请在 <a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a> 提交工单。',
+        foot: '<a href="../privacy/">隐私政策</a> &nbsp;·&nbsp; <a href="../verify/">SHA-256 核验台</a>'
+      },
+      zh_Hant: {
+        brand: 'DualProof 技術支援', title: '說明與常見問題',
+        q1: '如何核驗一份證據檔案或 PDF 報告？',
+        a1: '掃描 PDF 上的 QR Code（或開啟 <a href="../verify/">本機 SHA-256 核驗台</a>），拖入檔案即可於瀏覽器本機完成驗證。',
+        q2: '「RFC 3161 權威時間戳記」代表什麼？',
+        a2: '代表清單 SHA-256 摘要已由獨立 TSA（FreeTSA 或 DigiCert）簽章，獨立於裝置時鐘證明存在時間。',
+        q3: '如何分享雙鏡頭合拍影片？',
+        a3: '在<strong>專案庫</strong>開啟雙攝記錄，點擊<strong>匯出子母畫面</strong>或<strong>分割畫面</strong>即可輸出 <code>.mp4</code>，不影響原始封印雜湊。',
+        q4: '如何安全備份證據？',
+        a4: '使用<strong>匯出案卷 ZIP</strong> 將 PDF、原始檔案與 <code>.tsr</code> 打包儲存至 iCloud Drive 或 AirDrop。',
+        q5: '聯絡我們',
+        a5: '請於 <a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a> 回報問題。',
+        foot: '<a href="../privacy/">隱私權政策</a> &nbsp;·&nbsp; <a href="../verify/">SHA-256 核驗台</a>'
+      },
+      ja: {
+        brand: 'DualProof サポート', title: 'ヘルプ & FAQ',
+        q1: '証拠ファイルやPDFレポートを検証するには？',
+        a1: 'PDFのQRコードをスキャン（または<a href="../verify/">ローカルSHA-256検証ツール</a>を開く）してファイルをドロップするだけです。ファイルは外部送信されません。',
+        q2: 'RFC 3161 タイムスタンプとは？',
+        a2: '独立した公的認証局（FreeTSA / DigiCert）がSHA-256ハッシュに電子署名し、端末時計に依存せず存在時刻を証明します。',
+        q3: 'デュアルカメラ動画を1本にまとめて共有するには？',
+        a3: '<strong>プロジェクト</strong>から対象を開き、PiPまたは分割画面で<code>.mp4</code>書き出しできます（原本ハッシュは不変）。',
+        q4: '安全にバックアップするには？',
+        a4: '<strong>ケースZIP書き出し</strong>でPDF・原本・マニフェスト・<code>.tsr</code>を一括保存できます。',
+        q5: 'お問い合わせ',
+        a5: '<a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a>よりご連絡ください。',
+        foot: '<a href="../privacy/">プライバシーポリシー</a> &nbsp;·&nbsp; <a href="../verify/">SHA-256検証ツール</a>'
+      },
+      ko: {
+        brand: 'DualProof 지원', title: '도움말 및 FAQ',
+        q1: '증거 파일이나 PDF 보고서를 어떻게 검증하나요?',
+        a1: 'PDF의 QR 코드를 스캔하거나 <a href="../verify/">로컬 SHA-256 검증기</a>에 파일을 끌어다 놓으세요. 모든 계산은 브라우저에서 로컬로 수행됩니다.',
+        q2: 'RFC 3161 TSA 타임스탬프란 무엇인가요?',
+        a2: '독립 타임스탬프 기관(FreeTSA 또는 DigiCert)이 SHA-256 해시에 암호화 서명하여 기기 시계와 무관하게 존재 시점을 증명합니다.',
+        q3: '듀얼 카메라 동영상을 하나로 공유하려면?',
+        a3: '<strong>프로젝트</strong>에서 기록을 열고 PiP 또는 분할 화면 <code>.mp4</code> 내보내기를 탭하세요.',
+        q4: '증거를 안전하게 백업하려면?',
+        a4: '<strong>사건 ZIP 내보내기</strong>로 PDF, 원본 트랙, 매니페스트 및 <code>.tsr</code>을 한 번에 저장할 수 있습니다.',
+        q5: '문의',
+        a5: '<a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a>에 티켓을 등록해 주세요.',
+        foot: '<a href="../privacy/">개인정보 처리방침</a> &nbsp;·&nbsp; <a href="../verify/">SHA-256 검증기</a>'
+      },
+      de: {
+        brand: 'DualProof Support', title: 'Hilfe & FAQ',
+        q1: 'Wie prüfe ich eine Beweisdatei oder einen PDF-Bericht?',
+        a1: 'Scannen Sie den QR-Code im PDF (oder öffnen Sie den <a href="../verify/">lokalen SHA-256-Prüfer</a>) und ziehen Sie die Datei hinein. Nichts wird hochgeladen.',
+        q2: 'Was bedeutet RFC 3161 TSA-Zeitstempel?',
+        a2: 'Eine unabhängige Zeitstempelstelle (FreeTSA / DigiCert) signiert den SHA-256-Digest kryptografisch — unabhängig von der Geräteuhr.',
+        q3: 'Wie teile ich ein Dual-Kamera-Video als eine Datei?',
+        a3: 'Öffnen Sie den Eintrag unter <strong>Projekte</strong> und exportieren Sie als PiP- oder Split-Screen-<code>.mp4</code>, ohne die versiegelten Originale zu verändern.',
+        q4: 'Wie sichere ich Beweise zuverlässig?',
+        a4: 'Nutzen Sie <strong>Fall-ZIP exportieren</strong> für PDF, Originalspuren, Manifeste und <code>.tsr</code>-Dateien.',
+        q5: 'Kontakt',
+        a5: 'Fragen oder Fehler? Erstellen Sie ein Ticket unter <a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a>.',
+        foot: '<a href="../privacy/">Datenschutz</a> &nbsp;·&nbsp; <a href="../verify/">SHA-256-Prüfer</a>'
+      },
+      fr: {
+        brand: 'Support DualProof', title: 'Aide & FAQ',
+        q1: 'Comment vérifier un fichier de preuve ou un rapport PDF ?',
+        a1: 'Scannez le QR code du PDF (ou ouvrez le <a href="../verify/">vérificateur SHA-256 local</a>) et déposez le fichier. Tout est calculé localement.',
+        q2: 'Que signifie l’horodatage RFC 3161 TSA ?',
+        a2: 'Une autorité indépendante (FreeTSA / DigiCert) signe cryptographiquement le condensat SHA-256, indépendamment de l’horloge de l’appareil.',
+        q3: 'Comment partager une vidéo double caméra ?',
+        a3: 'Ouvrez la prise dans <strong>Projets</strong> puis exportez en <code>.mp4</code> incrustation (PiP) ou écran partagé sans altérer les originaux.',
+        q4: 'Comment sauvegarder mes preuves ?',
+        a4: 'Utilisez <strong>Exporter le dossier ZIP</strong> pour regrouper PDF, pistes originales, manifestes et jetons <code>.tsr</code>.',
+        q5: 'Contact',
+        a5: 'Ouvrez un ticket sur <a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a>.',
+        foot: '<a href="../privacy/">Confidentialité</a> &nbsp;·&nbsp; <a href="../verify/">Vérificateur SHA-256</a>'
+      },
+      es: {
+        brand: 'Soporte DualProof', title: 'Ayuda y Preguntas Frecuentes',
+        q1: '¿Cómo verifico un archivo de evidencia o informe PDF?',
+        a1: 'Escanee el código QR del PDF (o abra el <a href="../verify/">verificador SHA-256 local</a>) y arrastre el archivo. Todo se ejecuta localmente.',
+        q2: '¿Qué significa Sello de Tiempo RFC 3161 TSA?',
+        a2: 'Una autoridad independiente (FreeTSA o DigiCert) firma criptográficamente el resumen SHA-256, probando la fecha sin depender del reloj del teléfono.',
+        q3: '¿Cómo comparto un video de doble cámara en un solo archivo?',
+        a3: 'Abra el registro en <strong>Proyectos</strong> y elija exportar <code>.mp4</code> en PiP o pantalla dividida sin alterar las pistas originales.',
+        q4: '¿Cómo respaldo mis evidencias?',
+        a4: 'Use <strong>Exportar ZIP del caso</strong> para empaquetar PDF, medios originales, manifiestos y <code>.tsr</code>.',
+        q5: 'Contacto',
+        a5: 'Abra un reporte en <a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a>.',
+        foot: '<a href="../privacy/">Privacidad</a> &nbsp;·&nbsp; <a href="../verify/">Verificador SHA-256</a>'
+      }
+    };
+    const orig = {
+      brand: sBrand.textContent, title: sTitle.textContent,
+      q1: q1.textContent, a1: a1.innerHTML, q2: q2.textContent, a2: a2.innerHTML,
+      q3: q3.textContent, a3: a3.innerHTML, q4: q4.textContent, a4: a4.innerHTML,
+      q5: q5.textContent, a5: a5.innerHTML, foot: sFoot.innerHTML
+    };
+    function setLang(l) {
+      const m = D[l] || orig;
+      document.documentElement.lang = l.replace('_', '-');
+      sBrand.textContent = m.brand; sTitle.textContent = m.title;
+      q1.textContent = m.q1; a1.innerHTML = m.a1; q2.textContent = m.q2; a2.innerHTML = m.a2;
+      q3.textContent = m.q3; a3.innerHTML = m.a3; q4.textContent = m.q4; a4.innerHTML = m.a4;
+      q5.textContent = m.q5; a5.innerHTML = m.a5; sFoot.innerHTML = m.foot;
+    }
+    const nav = (navigator.language || 'en').toLowerCase();
+    let cur = nav.startsWith('zh') ? (nav.includes('tw')||nav.includes('hk')||nav.includes('hant') ? 'zh_Hant' : 'zh') : nav.slice(0,2);
+    if (!(cur in D)) cur = 'en';
+    langSel.value = cur;
+    setLang(cur);
+    langSel.onchange = () => setLang(langSel.value);
+  </script>
+</body>
+</html>
