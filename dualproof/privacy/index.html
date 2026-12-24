@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DualProof — Privacy Policy</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #0E1114;
+      color: #E9ECEF;
+      line-height: 1.65;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 32px 18px 56px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand {
+      display: inline-block;
+      background: #F5B700;
+      color: #14170F;
+      font-weight: 800;
+      font-size: 11px;
+      letter-spacing: 1px;
+      padding: 4px 10px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+    select {
+      background: #1B2129;
+      color: #E9ECEF;
+      border: 1px solid #2D3643;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      cursor: pointer;
+    }
+    h1 { font-size: 26px; margin: 14px 0 4px; }
+    h2 { font-size: 17px; color: #F5B700; margin: 26px 0 8px; }
+    p, li { color: #CBD2D9; font-size: 14.5px; }
+    .meta { color: #9AA5B1; font-size: 13px; margin-bottom: 24px; }
+    a { color: #F5B700; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span class="brand">DualProof</span>
+      <select id="langSel" aria-label="Language">
+        <option value="en">English</option>
+        <option value="zh">简体中文</option>
+        <option value="zh_Hant">繁體中文</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="es">Español</option>
+      </select>
+    </div>
+    <h1 id="pTitle">Privacy Policy</h1>
+    <p class="meta" id="pMeta">Effective date: December 19, 2026 &nbsp;·&nbsp; App: DualProof: Timestamp Camera (iOS)</p>
+
+    <p id="pIntro">DualProof is designed as an offline-first field evidence camera. Your photos, videos, audio recordings, transcripts, and PDF reports stay on your device unless you explicitly export or share them.</p>
+
+    <h2 id="h1">1. Local Media &amp; Evidence Storage</h2>
+    <p id="b1">All captured media, SHA-256 manifests, thumbnails, voice transcripts, signatures, and generated PDF reports are stored locally in the app sandbox on your iPhone/iPad. DualProof does not operate a cloud storage server and never uploads your media files.</p>
+
+    <h2 id="h2">2. Permissions We Request</h2>
+    <ul id="b2">
+      <li><strong>Camera &amp; Microphone</strong>: Used strictly to capture single or dual-lens photos and videos with synchronized audio commentary.</li>
+      <li><strong>Location (When In Use)</strong>: Used to stamp GPS coordinates, accuracy, compass bearing, altitude, and reverse-geocoded site address onto evidence records when enabled.</li>
+      <li><strong>Photos Library</strong>: Used only to save captured photo copies to your Photos library when requested.</li>
+      <li><strong>Face ID</strong>: Handled strictly by Apple's LocalAuthentication framework to lock the Projects tab. Biometric data never leaves your device.</li>
+      <li><strong>Speech Recognition</strong>: Used strictly to transcribe your video commentary into searchable text on-device when supported by iOS.</li>
+    </ul>
+
+    <h2 id="h3">3. Optional RFC 3161 Trusted Timestamping</h2>
+    <p id="b3">When Automatic RFC 3161 Timestamping is enabled (or when you tap Anchor Timestamp), DualProof sends <strong>only the 32-byte SHA-256 cryptographic digest</strong> of the capture manifest over HTTPS to an independent public Timestamping Authority (<code>freetsa.org</code> or <code>timestamp.digicert.com</code>). No media, filenames, GPS coordinates, transcripts, or personal identifiers are transmitted.</p>
+
+    <h2 id="h4">4. Web Verifier</h2>
+    <p id="b4">Our verification page at <a href="../verify/">longrunjcs.github.io/dualproof/verify/</a> runs 100% locally in your browser using WebCrypto. Files dropped onto that page are never uploaded.</p>
+
+    <h2 id="h5">5. Subscriptions &amp; Purchases</h2>
+    <p id="b5">In-app purchases and subscriptions are processed by Apple App Store and validated via RevenueCat using anonymous app user identifiers and purchase receipts. We do not collect your name, email, or payment card details.</p>
+
+    <h2 id="h6">6. Contact</h2>
+    <p id="b6">For privacy questions or requests, visit our <a href="../support/">Support page</a> or open an issue at <a href="https://github.com/longrunjcs/dualproof/issues">github.com/longrunjcs/dualproof/issues</a>.</p>
+  </div>
+  <script>
+    const D = {
+      en: null,
+      zh: {
+        title: '隐私政策',
+        meta: '生效日期：2026 年 12 月 19 日 · 应用：DualProof: Timestamp Camera (iOS)',
+        intro: 'DualProof 是一款离线优先的现场取证时间戳相机。您的照片、视频、录音、转写文本和 PDF 报告始终保留在设备本地，除非您主动导出或分享。',
+        h1: '1. 本地媒体与证据存储',
+        b1: '所有拍摄媒体、SHA-256 清单、缩略图、语音转写、手写签名及生成的 PDF 报告均仅保存在 iPhone/iPad 应用沙盒内。DualProof 不运营云端媒体服务器，从不上传您的任何证据文件。',
+        h2: '2. 权限说明',
+        b2: '<li><strong>相机与麦克风</strong>：仅用于拍摄单摄/双摄照片和音画同步的取证视频。</li><li><strong>定位（使用期间）</strong>：开启后用于在证据中记录 GPS 坐标、精度、罗盘方位、海拔与逆地理地址。</li><li><strong>相册</strong>：仅在您开启保存到相册时写入拍摄副本。</li><li><strong>面容 ID</strong>：完全通过 Apple LocalAuthentication 框架锁定项目库，生物特征永不离开设备。</li><li><strong>语音识别</strong>：仅用于在系统支持时于端侧离线将视频口述转为可检索文本。</li>',
+        h3: '3. 可选 RFC 3161 权威时间戳',
+        b3: '当您开启自动时间戳或点击「签发权威时间戳」时，DualProof 仅通过 HTTPS 向独立公共 TSA（<code>freetsa.org</code> 或 <code>timestamp.digicert.com</code>）发送 <strong>32 字节 SHA-256 哈希摘要</strong>。绝不传输任何媒体、文件名、GPS 位置或个人身份信息。',
+        h4: '4. 网页端核验台',
+        b4: '核验页 <a href="../verify/">longrunjcs.github.io/dualproof/verify/</a> 100% 在浏览器本地通过 WebCrypto 完成计算，拖入的任何文件均不上传。',
+        h5: '5. 订阅与内购',
+        b5: '应用内购买与订阅由 Apple App Store 处理，并通过 RevenueCat 使用匿名应用标识验证收据。我们不收集您的姓名、邮箱或支付卡信息。',
+        h6: '6. 联系方式',
+        b6: '如有隐私相关疑问，请访问 <a href="../support/">支持页面</a> 或在 <a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a> 提交反馈。'
+      },
+      zh_Hant: {
+        title: '隱私權政策',
+        meta: '生效日期：2026 年 12 月 19 日 · 應用程式：DualProof: Timestamp Camera (iOS)',
+        intro: 'DualProof 是一款離線優先的現場取證時間戳相機。您的照片、影片、錄音、轉寫與 PDF 報告皆僅留存於裝置本機，除非您主動匯出或分享。',
+        h1: '1. 本機媒體與證據儲存',
+        b1: '所有媒體、SHA-256 清單、縮圖、語音轉寫、簽名與 PDF 報告皆儲存於 iPhone/iPad 本機沙盒。DualProof 不設雲端儲存伺服器，絕不上傳您的檔案。',
+        h2: '2. 權限說明',
+        b2: '<li><strong>相機與麥克風</strong>：僅用於拍攝單攝/雙攝取證照片與影片。</li><li><strong>定位（使用期間）</strong>：用於記錄 GPS 座標、精準度、羅盤方位、海拔與地址。</li><li><strong>相片圖庫</strong>：僅在需要時將拍攝副本存至相簿。</li><li><strong>Face ID</strong>：由 Apple LocalAuthentication 處理，生物資料絕不離開裝置。</li><li><strong>語音辨識</strong>：僅於端側將口述轉為可搜尋文字。</li>',
+        h3: '3. 選用 RFC 3161 權威時間戳記',
+        b3: '啟用時僅透過 HTTPS 傳送 <strong>32 位元組 SHA-256 摘要</strong>至獨立 TSA（<code>freetsa.org</code> 或 <code>timestamp.digicert.com</code>），不傳送任何媒體或個資。',
+        h4: '4. 網頁核驗台',
+        b4: '<a href="../verify/">longrunjcs.github.io/dualproof/verify/</a> 100% 於瀏覽器本機運算，檔案絕不上傳。',
+        h5: '5. 訂閱與購買',
+        b5: '透過 Apple App Store 與 RevenueCat 匿名驗證收據，我們不蒐集姓名、電郵或付款卡資訊。',
+        h6: '6. 聯絡我們',
+        b6: '請造訪 <a href="../support/">支援頁面</a> 或於 <a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a> 聯繫。'
+      },
+      ja: {
+        title: 'プライバシーポリシー',
+        meta: '発効日：2026年12月19日 · アプリ：DualProof: Timestamp Camera (iOS)',
+        intro: 'DualProofはオフライン優先の証拠撮影カメラです。写真・動画・音声・文字起こし・PDFレポートは、明示的に書き出さない限り端末外へ送信されません。',
+        h1: '1. ローカル保存',
+        b1: '撮影メディア、SHA-256マニフェスト、サムネイル、署名、PDFレポートはすべて端末のサンドボックス内にのみ保存されます。クラウドサーバーへのアップロードは一切行いません。',
+        h2: '2. 権限の利用目的',
+        b2: '<li><strong>カメラ・マイク</strong>：単眼/デュアルレンズの証拠撮影と録音のみに使用します。</li><li><strong>位置情報（使用中のみ）</strong>：GPS座標・精度・方位・標高・住所の記録に使用します。</li><li><strong>写真ライブラリ</strong>：希望時のみ撮影コピーの保存に使用します。</li><li><strong>Face ID</strong>：Apple LocalAuthenticationによりプロジェクトをロックします。</li><li><strong>音声認識</strong>：オンデバイスでの文字起こしに使用します。</li>',
+        h3: '3. 任意の RFC 3161 タイムスタンプ',
+        b3: '有効時、独立した公開TSA（<code>freetsa.org</code> / <code>timestamp.digicert.com</code>）へ<strong>32バイトのSHA-256ハッシュのみ</strong>をHTTPS送信します。メディアや個人情報は一切送信しません。',
+        h4: '4. Web検証ツール',
+        b4: '<a href="../verify/">longrunjcs.github.io/dualproof/verify/</a>はブラウザ内WebCryptoで100%ローカル動作し、ファイルをアップロードしません。',
+        h5: '5. サブスクリプション',
+        b5: '課金はApple App StoreおよびRevenueCatの匿名IDで処理され、氏名・メール・カード情報は収集しません。',
+        h6: '6. お問い合わせ',
+        b6: '<a href="../support/">サポートページ</a>または<a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a>よりご連絡ください。'
+      },
+      ko: {
+        title: '개인정보 처리방침',
+        meta: '시행일: 2026년 12월 19일 · 앱: DualProof: Timestamp Camera (iOS)',
+        intro: 'DualProof는 오프라인 우선 현장 증거 카메라입니다. 사진, 동영상, 음성, 텍스트 및 PDF 보고서는 직접 내보내지 않는 한 기기에만 보관됩니다.',
+        h1: '1. 로컬 저장소',
+        b1: '모든 미디어, SHA-256 매니페스트, 썸네일, 서명 및 PDF 보고서는 기기 샌드박스에 로컬 저장되며 클라우드에 업로드되지 않습니다.',
+        h2: '2. 요청 권한',
+        b2: '<li><strong>카메라 및 마이크</strong>: 단일/듀얼 렌즈 증거 촬영 및 녹음에 사용합니다.</li><li><strong>위치(사용 중)</strong>: GPS 좌표, 정확도, 방위, 고도 및 주소 기록에 사용합니다.</li><li><strong>사진 보관함</strong>: 요청 시 촬영 사본 저장에만 사용합니다.</li><li><strong>Face ID</strong>: Apple LocalAuthentication으로 프로젝트 잠금에 사용합니다.</li><li><strong>음성 인식</strong>: 기기 내 음성 텍스트 변환에 사용합니다.</li>',
+        h3: '3. 선택적 RFC 3161 타임스탬프',
+        b3: '활성화 시 독립 TSA(<code>freetsa.org</code> 또는 <code>timestamp.digicert.com</code>)로 <strong>32바이트 SHA-256 해시만</strong> 전송하며 미디어·개인정보는 전송하지 않습니다.',
+        h4: '4. 웹 검증기',
+        b4: '<a href="../verify/">longrunjcs.github.io/dualproof/verify/</a>는 브라우저 WebCrypto로 100% 로컬 실행됩니다.',
+        h5: '5. 구독 및 결제',
+        b5: 'Apple App Store 및 RevenueCat 익명 식별자로 처리되며 결제 카드나 개인정보를 수집하지 않습니다.',
+        h6: '6. 문의',
+        b6: '<a href="../support/">지원 페이지</a> 또는 <a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a>를 이용해 주세요.'
+      },
+      de: {
+        title: 'Datenschutzerklärung',
+        meta: 'Gültig ab: 19. Dezember 2026 · App: DualProof: Timestamp Camera (iOS)',
+        intro: 'DualProof ist eine Offline-First-Beweiskamera. Fotos, Videos, Audio, Transkripte und PDF-Berichte bleiben lokal auf Ihrem Gerät, bis Sie sie aktiv exportieren.',
+        h1: '1. Lokale Speicherung',
+        b1: 'Alle Medien, SHA-256-Manifeste, Signaturen und PDF-Berichte liegen ausschließlich in der App-Sandbox auf Ihrem iPhone/iPad. Es gibt keinen Cloud-Upload.',
+        h2: '2. Berechtigungen',
+        b2: '<li><strong>Kamera &amp; Mikrofon</strong>: Ausschließlich zur Aufnahme von Einzel- oder Dual-Kamera-Beweisen.</li><li><strong>Standort (Beim Verwenden)</strong>: Für GPS-Koordinaten, Genauigkeit, Kompass, Höhe und Adresse.</li><li><strong>Fotos</strong>: Nur zum Speichern angeforderter Kopien.</li><li><strong>Face ID</strong>: Lokal über Apple LocalAuthentication zum Sperren von Projekten.</li><li><strong>Spracherkennung</strong>: Für lokale Transkription direkt auf dem Gerät.</li>',
+        h3: '3. Optionaler RFC 3161 Zeitstempel',
+        b3: 'Bei Aktivierung wird ausschließlich der <strong>32-Byte-SHA-256-Hash</strong> per HTTPS an eine unabhängige TSA (<code>freetsa.org</code> / <code>timestamp.digicert.com</code>) gesendet — niemals Medien oder personenbezogene Daten.',
+        h4: '4. Web-Prüfer',
+        b4: '<a href="../verify/">longrunjcs.github.io/dualproof/verify/</a> läuft 100 % lokal im Browser via WebCrypto.',
+        h5: '5. Abonnements',
+        b5: 'Abwicklung über Apple App Store und anonyme RevenueCat-Belegprüfung ohne Erfassung von Name, E-Mail oder Zahlungsdaten.',
+        h6: '6. Kontakt',
+        b6: 'Besuchen Sie unsere <a href="../support/">Support-Seite</a> oder <a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a>.'
+      },
+      fr: {
+        title: 'Politique de confidentialité',
+        meta: 'Date d’effet : 19 décembre 2026 · App : DualProof: Timestamp Camera (iOS)',
+        intro: 'DualProof est conçue hors ligne par défaut. Vos photos, vidéos, audios, transcriptions et rapports PDF restent sur votre appareil sauf export explicite.',
+        h1: '1. Stockage local',
+        b1: 'Tous les médias, manifestes SHA-256, signatures et PDF sont stockés localement dans le bac à sable de votre iPhone/iPad, sans serveur cloud.',
+        h2: '2. Autorisations',
+        b2: '<li><strong>Caméra et micro</strong> : Uniquement pour capturer les preuves photo/vidéo.</li><li><strong>Localisation</strong> : Pour horodater les coordonnées GPS, boussole, altitude et adresse.</li><li><strong>Photos</strong> : Uniquement pour enregistrer une copie demandée.</li><li><strong>Face ID</strong> : Géré localement par Apple LocalAuthentication.</li><li><strong>Reconnaissance vocale</strong> : Transcription sur l’appareil uniquement.</li>',
+        h3: '3. Horodatage RFC 3161 optionnel',
+        b3: 'Seule <strong>l’empreinte SHA-256 de 32 octets</strong> est envoyée en HTTPS à une TSA publique (<code>freetsa.org</code> ou <code>timestamp.digicert.com</code>). Aucun média ni donnée personnelle n’est transmis.',
+        h4: '4. Vérificateur Web',
+        b4: '<a href="../verify/">longrunjcs.github.io/dualproof/verify/</a> fonctionne 100 % localement dans le navigateur.',
+        h5: '5. Abonnements',
+        b5: 'Gérés par Apple App Store et validés anonymement via RevenueCat.',
+        h6: '6. Contact',
+        b6: 'Consultez notre <a href="../support/">page d’assistance</a> ou <a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a>.'
+      },
+      es: {
+        title: 'Política de privacidad',
+        meta: 'Vigencia: 19 de diciembre de 2026 · App: DualProof: Timestamp Camera (iOS)',
+        intro: 'DualProof está diseñada para funcionar sin conexión. Sus fotos, videos, audios, transcripciones e informes PDF permanecen en su dispositivo salvo que los exporte.',
+        h1: '1. Almacenamiento local',
+        b1: 'Todos los medios, manifiestos SHA-256, firmas e informes PDF se almacenan localmente en su iPhone/iPad. DualProof no sube archivos a servidores en la nube.',
+        h2: '2. Permisos solicitados',
+        b2: '<li><strong>Cámara y micrófono</strong>: Solo para capturar fotos y videos de evidencia.</li><li><strong>Ubicación (en uso)</strong>: Para registrar coordenadas GPS, precisión, brújula, altitud y dirección.</li><li><strong>Fotos</strong>: Solo para guardar copias cuando lo solicite.</li><li><strong>Face ID</strong>: Gestionado localmente por Apple LocalAuthentication.</li><li><strong>Reconocimiento de voz</strong>: Transcripción en el dispositivo.</li>',
+        h3: '3. Sellado de tiempo RFC 3161 opcional',
+        b3: 'Solo se envía el <strong>resumen SHA-256 de 32 bytes</strong> por HTTPS a una TSA pública (<code>freetsa.org</code> o <code>timestamp.digicert.com</code>), nunca archivos ni datos personales.',
+        h4: '4. Verificador web',
+        b4: '<a href="../verify/">longrunjcs.github.io/dualproof/verify/</a> funciona 100 % localmente en su navegador.',
+        h5: '5. Suscripciones',
+        b5: 'Procesadas por Apple App Store y validadas de forma anónima con RevenueCat.',
+        h6: '6. Contacto',
+        b6: 'Visite nuestra <a href="../support/">página de soporte</a> o <a href="https://github.com/longrunjcs/dualproof/issues">GitHub Issues</a>.'
+      }
+    };
+    const orig = {
+      title: pTitle.textContent, meta: pMeta.textContent, intro: pIntro.textContent,
+      h1: h1.textContent, b1: b1.textContent, h2: h2.textContent, b2: b2.innerHTML,
+      h3: h3.textContent, b3: b3.innerHTML, h4: h4.textContent, b4: b4.innerHTML,
+      h5: h5.textContent, b5: b5.textContent, h6: h6.textContent, b6: b6.innerHTML
+    };
+    function setLang(l) {
+      const m = D[l] || orig;
+      document.documentElement.lang = l.replace('_', '-');
+      pTitle.textContent = m.title; pMeta.textContent = m.meta; pIntro.textContent = m.intro;
+      h1.textContent = m.h1; b1.textContent = m.b1; h2.textContent = m.h2; b2.innerHTML = m.b2;
+      h3.textContent = m.h3; b3.innerHTML = m.b3; h4.textContent = m.h4; b4.innerHTML = m.b4;
+      h5.textContent = m.h5; b5.textContent = m.b5; h6.textContent = m.h6; b6.innerHTML = m.b6;
+    }
+    const nav = (navigator.language || 'en').toLowerCase();
+    let cur = nav.startsWith('zh') ? (nav.includes('tw')||nav.includes('hk')||nav.includes('hant') ? 'zh_Hant' : 'zh') : nav.slice(0,2);
+    if (!(cur in D)) cur = 'en';
+    langSel.value = cur;
+    setLang(cur);
+    langSel.onchange = () => setLang(langSel.value);
+  </script>
+</body>
+</html>
