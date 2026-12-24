@@ -1,0 +1,456 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DualProof Evidence Verifier 2.0</title>
+<style>
+  :root { --bg:#0d1014; --panel:#161b22; --panel2:#1f2630; --line:#2d3643; --txt:#e8edf2; --sub:#9aa5b1; --accent:#f5b700; --ok:#22c55e; --bad:#ef4444; --info:#38bdf8; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--txt); line-height:1.5; }
+  .wrap { max-width:880px; margin:0 auto; padding:24px 16px 48px; }
+  header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; border-bottom:2px solid var(--accent); padding-bottom:14px; margin-bottom:20px; }
+  .brand { font-size:20px; font-weight:800; letter-spacing:.3px; }
+  .brand span { color:var(--accent); }
+  .sub { color:var(--sub); font-size:13px; margin:4px 0 0; }
+  .controls { display:flex; gap:8px; align-items:center; }
+  select, button { background:var(--panel2); color:var(--txt); border:1px solid var(--line); border-radius:8px; padding:7px 12px; font-size:13px; cursor:pointer; }
+  button.primary { background:var(--accent); color:#111; font-weight:700; border-color:var(--accent); }
+  .card { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:16px; }
+  .card h2 { margin:0 0 10px; font-size:15px; color:var(--accent); text-transform:uppercase; letter-spacing:.6px; }
+  .drop { border:2px dashed var(--line); border-radius:12px; padding:26px 16px; text-align:center; background:var(--panel2); cursor:pointer; transition:.15s; }
+  .drop.drag { border-color:var(--accent); background:rgba(245,183,0,.08); }
+  .kv { display:grid; grid-template-columns:160px 1fr; gap:6px 12px; font-size:13px; margin-top:8px; }
+  .kv .k { color:var(--sub); }
+  .mono { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; word-break:break-all; font-size:12px; }
+  .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:12px; font-weight:700; }
+  .ok { background:rgba(34,197,94,.16); color:var(--ok); border:1px solid var(--ok); }
+  .bad { background:rgba(239,68,68,.16); color:var(--bad); border:1px solid var(--bad); }
+  .warn { background:rgba(245,183,0,.16); color:var(--accent); border:1px solid var(--accent); }
+  table { width:100%; border-collapse:collapse; margin-top:10px; font-size:12.5px; }
+  th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { color:var(--sub); font-size:11px; text-transform:uppercase; }
+  .note { font-size:12px; color:var(--sub); background:var(--panel2); border-left:3px solid var(--info); padding:10px 12px; border-radius:6px; margin-top:10px; }
+  .cmd { background:#090b0e; padding:10px; border-radius:8px; border:1px solid var(--line); overflow-x:auto; margin-top:8px; }
+  .hide { display:none; }
+  @media print {
+    body { background:#fff; color:#111; }
+    .controls, .drop, #fileInput { display:none !important; }
+    .card { border:1px solid #bbb; background:#fff; break-inside:avoid; }
+    .card h2 { color:#111; }
+    .sub, .kv .k, th, .note { color:#444; }
+    .cmd { background:#f5f5f5; color:#111; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">Dual<span>Proof</span> <span id="tTitle">Evidence Verifier 2.0</span></div>
+      <p class="sub" id="tSub">100% local in-browser verification — zero files ever leave your device.</p>
+    </div>
+    <div class="controls">
+      <select id="langSel" aria-label="Language">
+        <option value="en">English</option>
+        <option value="zh">简体中文</option>
+        <option value="zh_Hant">繁體中文</option>
+        <option value="es">Español</option>
+        <option value="pt">Português</option>
+        <option value="de">Deutsch</option>
+        <option value="fr">Français</option>
+        <option value="ja">日本語</option>
+        <option value="ko">한국어</option>
+        <option value="it">Italiano</option>
+        <option value="ru">Русский</option>
+        <option value="ar">العربية</option>
+        <option value="hi">हिन्दी</option>
+        <option value="id">Bahasa Indonesia</option>
+        <option value="tr">Türkçe</option>
+        <option value="he">עברית</option>
+      </select>
+      <button class="primary" id="btnPrint" onclick="window.print()">Print Receipt</button>
+    </div>
+  </header>
+
+  <div class="card" id="qrCard" style="display:none">
+    <h2 id="tQrHead">QR / Link Expected Digest</h2>
+    <div class="kv">
+      <div class="k" id="kTake">Take ID</div><div class="mono" id="qTake">-</div>
+      <div class="k" id="kUtc">UTC Time</div><div class="mono" id="qUtc">-</div>
+      <div class="k" id="kManifest">Manifest SHA-256</div><div class="mono" id="qManifest">-</div>
+      <div class="k" id="kTrack">Track SHA-256</div><div class="mono" id="qTrack">-</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2 id="tDropHead">Drop Case ZIP, Video/Photo, or manifest.tsr</h2>
+    <div class="drop" id="dropZone">
+      <div style="font-size:15px;font-weight:700" id="tDropMain">Drag &amp; drop a DualProof .zip case bundle, media file, or .tsr timestamp token here</div>
+      <div class="sub" id="tDropHint">Supports batch ZIP verification (STORE &amp; DEFLATE), SHA-256 track check, and browser-side RFC 3161 .tsr DER parsing.</div>
+      <input type="file" id="fileInput" multiple style="margin-top:14px">
+    </div>
+    <div id="statusMsg" class="sub" style="margin-top:10px"></div>
+  </div>
+
+  <div class="card hide" id="tsrCard">
+    <h2 id="tTsrHead">RFC 3161 Timestamp Token (.tsr) Analysis</h2>
+    <div id="tsrBadge"></div>
+    <div class="kv" id="tsrKv"></div>
+    <div class="note" id="tTsrNote">
+      <span id="tTsrNoteText">Browser DER parsing verifies RFC 3161 response status, SHA-256 messageImprint match against manifestSha256, and embedded TSA genTime. For courtroom-grade full X.509 CA trust-chain validation, run the OpenSSL command below offline:</span>
+      <div class="cmd mono" id="opensslCmd">openssl ts -verify -in manifest.tsr -digest &lt;manifestSha256&gt; -CAfile cacert.pem -untrusted tsa.crt</div>
+    </div>
+  </div>
+
+  <div class="card hide" id="resultsCard">
+    <h2 id="tResHead">Verification Results</h2>
+    <div id="summaryBadges"></div>
+    <table>
+      <thead><tr><th id="thFile">File / Track</th><th id="thSize">Size</th><th id="thSha">Computed SHA-256</th><th id="thStatus">Status</th></tr></thead>
+      <tbody id="resBody"></tbody>
+    </table>
+    <div class="sub" id="receiptStamp" style="margin-top:12px"></div>
+  </div>
+</div>
+
+<script>
+const I18N = {
+  en: { title:'Evidence Verifier 2.0', sub:'100% local in-browser verification — zero files ever leave your device.', print:'Print Receipt', qr:'QR / Link Expected Digest', dropH:'Drop Case ZIP, Video/Photo, or manifest.tsr', dropM:'Drag & drop a DualProof .zip case bundle, media file, or .tsr token here', dropS:'Supports batch ZIP verification, SHA-256 track hashing, and RFC 3161 .tsr DER inspection.', tsrH:'RFC 3161 Timestamp Token (.tsr) Analysis', tsrNote:'Browser DER parsing verifies RFC 3161 response status, SHA-256 messageImprint match against manifestSha256, and embedded TSA genTime. For full X.509 CA trust-chain validation, run the OpenSSL command below offline:', resH:'Verification Results', kTake:'Take ID', kUtc:'UTC Time', kManifest:'Manifest SHA-256', kTrack:'Track SHA-256', thFile:'File / Track', thSize:'Size', thSha:'Computed SHA-256', thStatus:'Status', ok:'MATCH', bad:'MISMATCH', info:'COMPUTED' },
+  zh: { title:'取证核验台 2.0', sub:'100% 浏览器本地离线计算——任何文件均不会上传服务器。', print:'打印核验回执', qr:'二维码 / 链接预期摘要', dropH:'拖入案卷 ZIP、视频/照片或 manifest.tsr', dropM:'将 DualProof 导出的 ZIP 案卷包、原始视频/照片或 .tsr 时间戳文件拖到此处', dropS:'支持整包 ZIP 批量核验所有轨道 SHA-256、清单校验与浏览器直读 RFC 3161 .tsr。', tsrH:'RFC 3161 权威时间戳 (.tsr) 解析', tsrNote:'浏览器本地 DER 解析可验证 RFC 3161 签发状态、SHA-256 摘要匹配及权威签发时间。如需法庭级完整 X.509 CA 证书链核验，可离线运行以下 OpenSSL 命令：', resH:'核验结果清单', kTake:'证据编号', kUtc:'UTC 时间', kManifest:'清单 SHA-256', kTrack:'轨道 SHA-256', thFile:'文件 / 轨道', thSize:'大小', thSha:'本地实算 SHA-256', thStatus:'状态', ok:'校验一致', bad:'摘要不匹配', info:'已计算哈希' },
+  zh_Hant: { title:'取證核驗台 2.0', sub:'100% 瀏覽器本地離線計算——任何檔案均不會上傳伺服器。', print:'列印核驗回執', qr:'QR / 連結預期摘要', dropH:'拖入案卷 ZIP、影片/照片或 manifest.tsr', dropM:'將 DualProof 匯出的 ZIP 案卷包、原始檔案或 .tsr 拖到此處', dropS:'支援整包 ZIP 批次核驗 SHA-256 與瀏覽器直讀 RFC 3161 .tsr。', tsrH:'RFC 3161 時間戳記 (.tsr) 解析', tsrNote:'瀏覽器 DER 解析可驗證 RFC 3161 簽發狀態、SHA-256 摘要相符與簽發時間。如需完整 X.509 憑證鏈驗證，請離線執行下方 OpenSSL 指令：', resH:'核驗結果清單', kTake:'證據編號', kUtc:'UTC 時間', kManifest:'清單 SHA-256', kTrack:'軌道 SHA-256', thFile:'檔案 / 軌道', thSize:'大小', thSha:'實算 SHA-256', thStatus:'狀態', ok:'校驗一致', bad:'摘要不符', info:'已計算雜湊' },
+  es: { title:'Verificador 2.0', sub:'Verificación 100 % local en el navegador — ningún archivo se sube.', print:'Imprimir recibo', qr:'Resumen esperado (QR / enlace)', dropH:'Suelta ZIP, video/foto o .tsr', dropM:'Arrastra un paquete ZIP de DualProof, archivo multimedia o token .tsr', dropS:'Verificación masiva ZIP, SHA-256 y análisis DER RFC 3161 .tsr.', tsrH:'Análisis de sello RFC 3161 (.tsr)', tsrNote:'El análisis DER verifica el estado RFC 3161, la coincidencia SHA-256 y la hora TSA. Para validación X.509 CA completa, ejecute el comando OpenSSL:', resH:'Resultados de verificación', kTake:'ID de registro', kUtc:'Hora UTC', kManifest:'SHA-256 Manifiesto', kTrack:'SHA-256 Pista', thFile:'Archivo / Pista', thSize:'Tamaño', thSha:'SHA-256 calculado', thStatus:'Estado', ok:'COINCIDE', bad:'NO COINCIDE', info:'CALCULADO' },
+  pt: { title:'Verificador 2.0', sub:'Verificação 100% local no navegador — nenhum arquivo sai do seu dispositivo.', print:'Imprimir recibo', qr:'Hash esperado (QR / link)', dropH:'Solte ZIP, vídeo/foto ou manifest.tsr', dropM:'Arraste um pacote ZIP DualProof, arquivo de mídia ou token .tsr aqui', dropS:'Verificação em lote ZIP, SHA-256 e leitura DER RFC 3161 .tsr.', tsrH:'Análise de carimbo RFC 3161 (.tsr)', tsrNote:'A análise DER verifica status RFC 3161, correspondência SHA-256 e data TSA. Para cadeia X.509 CA completa, execute o comando OpenSSL:', resH:'Resultados da verificação', kTake:'ID do registro', kUtc:'Hora UTC', kManifest:'SHA-256 Manifesto', kTrack:'SHA-256 Faixa', thFile:'Arquivo / Faixa', thSize:'Tamanho', thSha:'SHA-256 calculado', thStatus:'Status', ok:'CONFERE', bad:'DIVERGENTE', info:'CALCULADO' },
+  de: { title:'Beweis-Prüfer 2.0', sub:'100 % lokale Prüfung im Browser — keine Datei verlässt Ihr Gerät.', print:'Beleg drucken', qr:'Erwarteter QR-/Link-Digest', dropH:'Fall-ZIP, Video/Foto oder .tsr ablegen', dropM:'DualProof-ZIP, Mediendatei oder .tsr-Token hierher ziehen', dropS:'Batch-ZIP-Prüfung, SHA-256-Abgleich und RFC 3161 .tsr DER-Analyse.', tsrH:'RFC 3161 Zeitstempel (.tsr) Analyse', tsrNote:'Die DER-Prüfung verifiziert RFC 3161-Status, SHA-256-Abgleich und TSA-Zeit. Für volle X.509-CA-Kettenprüfung nutzen Sie OpenSSL offline:', resH:'Prüfergebnisse', kTake:'Aufnahme-ID', kUtc:'UTC-Zeit', kManifest:'Manifest SHA-256', kTrack:'Spur SHA-256', thFile:'Datei / Spur', thSize:'Größe', thSha:'Berechneter SHA-256', thStatus:'Status', ok:'ÜBEREINSTIMMUNG', bad:'ABWEICHUNG', info:'BERECHNET' },
+  fr: { title:'Vérificateur 2.0', sub:'Vérification 100 % locale dans le navigateur — aucun envoi serveur.', print:'Imprimer le reçu', qr:'Empreinte attendue (QR / lien)', dropH:'Déposez un ZIP, média ou .tsr', dropM:'Glissez-déposez un dossier ZIP DualProof, fichier média ou jeton .tsr', dropS:'Vérification par lot ZIP, SHA-256 et lecture DER RFC 3161 .tsr.', tsrH:'Analyse du jeton RFC 3161 (.tsr)', tsrNote:'L’analyse DER vérifie le statut RFC 3161, l’empreinte SHA-256 et l’heure TSA. Pour valider la chaîne X.509 CA complète, lancez OpenSSL hors ligne :', resH:'Résultats de vérification', kTake:'ID de prise', kUtc:'Heure UTC', kManifest:'SHA-256 Manifeste', kTrack:'SHA-256 Piste', thFile:'Fichier / Piste', thSize:'Taille', thSha:'SHA-256 calculé', thStatus:'Statut', ok:'CONFORME', bad:'DIVERGENCE', info:'CALCULÉ' },
+  ja: { title:'証拠検証ツール 2.0', sub:'100% ブラウザ内ローカル検証 — ファイルは一切アップロードされません。', print:'検証書を印刷', qr:'QR / リンク期待ハッシュ', dropH:'ZIPケース・動画/写真・.tsrをドロップ', dropM:'DualProofのZIPまたはメディア/.tsrファイルをここにドロップ', dropS:'ZIP一括検証、SHA-256照合、RFC 3161 .tsr DER解析に対応。', tsrH:'RFC 3161 タイムスタンプ (.tsr) 解析', tsrNote:'ブラウザ内DER解析でRFC 3161ステータス、SHA-256一致、TSA時刻を検証します。完全なX.509証明書チェーン検証は下記OpenSSLを実行してください：', resH:'検証結果', kTake:'記録ID', kUtc:'UTC時刻', kManifest:'マニフェスト SHA-256', kTrack:'トラック SHA-256', thFile:'ファイル / トラック', thSize:'サイズ', thSha:'算出 SHA-256', thStatus:'結果', ok:'一致', bad:'不一致', info:'算出済' },
+  ko: { title:'증거 검증기 2.0', sub:'100% 브라우저 로컬 검증 — 파일은 서버로 전송되지 않습니다.', print:'검증 영수증 인쇄', qr:'QR / 링크 기준 해시', dropH:'사건 ZIP, 동영상/사진 또는 .tsr 드롭', dropM:'DualProof ZIP 번들, 미디어 파일 또는 .tsr 토큰을 여기에 놓으세요', dropS:'ZIP 일괄 검증, SHA-256 대조 및 RFC 3161 .tsr DER 파싱 지원.', tsrH:'RFC 3161 타임스탬프 (.tsr) 분석', tsrNote:'브라우저 DER 파싱으로 RFC 3161 상태, SHA-256 일치 및 TSA 시각을 검증합니다. 전체 X.509 인증서 체인 검증은 아래 OpenSSL을 실행하세요:', resH:'검증 결과', kTake:'기록 ID', kUtc:'UTC 시각', kManifest:'매니페스트 SHA-256', kTrack:'트랙 SHA-256', thFile:'파일 / 트랙', thSize:'크기', thSha:'계산된 SHA-256', thStatus:'상태', ok:'일치', bad:'불일치', info:'계산됨' },
+  it: { title:'Verificatore 2.0', sub:'Verifica 100% locale nel browser — nessun file lascia il dispositivo.', print:'Stampa ricevuta', qr:'Digest atteso (QR / link)', dropH:'Trascina ZIP, video/foto o .tsr', dropM:'Trascina qui un pacchetto ZIP DualProof, file multimediale o token .tsr', dropS:'Verifica ZIP in blocco, SHA-256 e analisi DER RFC 3161 .tsr.', tsrH:'Analisi marca RFC 3161 (.tsr)', tsrNote:'L’analisi DER verifica stato RFC 3161, SHA-256 e ora TSA. Per la catena X.509 CA completa esegui OpenSSL offline:', resH:'Risultati verifica', kTake:'ID record', kUtc:'Ora UTC', kManifest:'SHA-256 Manifesto', kTrack:'SHA-256 Traccia', thFile:'File / Traccia', thSize:'Dimensione', thSha:'SHA-256 calcolato', thStatus:'Stato', ok:'CORRISPONDE', bad:'NON CORRISPONDE', info:'CALCOLATO' },
+  ru: { title:'Проверка доказательств 2.0', sub:'100% локальная проверка в браузере — файлы никуда не загружаются.', print:'Печать квитанции', qr:'Ожидаемый хэш (QR / ссылка)', dropH:'Перетащите ZIP, видео/фото или .tsr', dropM:'Перетащите архив DualProof .zip, медиафайл или токен .tsr сюда', dropS:'Пакетная проверка ZIP, сверка SHA-256 и разбор DER RFC 3161 .tsr.', tsrH:'Анализ метки RFC 3161 (.tsr)', tsrNote:'Разбор DER проверяет статус RFC 3161, совпадение SHA-256 и время TSA. Для полной проверки цепочки X.509 CA выполните команду OpenSSL:', resH:'Результаты проверки', kTake:'ID записи', kUtc:'Время UTC', kManifest:'SHA-256 манифеста', kTrack:'SHA-256 дорожки', thFile:'Файл / дорожка', thSize:'Размер', thSha:'Вычисленный SHA-256', thStatus:'Статус', ok:'СОВПАДАЕТ', bad:'НЕСОВПАДЕНИЕ', info:'ВЫЧИСЛЕНО' },
+  ar: { title:'أداة التحقق 2.0', sub:'تحقق محلي 100% داخل المتصفح — لا تغادر الملفات جهازك أبداً.', print:'طباعة الإيصال', qr:'البصمة المتوقعة (QR / رابط)', dropH:'أفلت ملف ZIP أو فيديو/صورة أو .tsr', dropM:'اسحب حزمة DualProof ZIP أو ملف الوسائط أو رمز .tsr هنا', dropS:'يدعم التحقق الجماعي لملفات ZIP ومطابقة SHA-256 وتحليل RFC 3161 .tsr.', tsrH:'تحليل الختم الزمني RFC 3161 (.tsr)', tsrNote:'يتحقق التحليل المحلي من حالة RFC 3161 ومطابقة SHA-256 ووقت الجهة الموثقة. للتحقق الكامل من سلسلة X.509 شغّل أمر OpenSSL:', resH:'نتائج التحقق', kTake:'معرّف السجل', kUtc:'وقت UTC', kManifest:'SHA-256 البيان', kTrack:'SHA-256 المسار', thFile:'الملف / المسار', thSize:'الحجم', thSha:'SHA-256 المحسوب', thStatus:'الحالة', ok:'متطابق', bad:'غير متطابق', info:'تم الحساب' },
+  hi: { title:'साक्ष्य सत्यापनकर्ता 2.0', sub:'100% ब्राउज़र में स्थानीय जांच — कोई फ़ाइल अपलोड नहीं होती।', print:'रसीद प्रिंट करें', qr:'अपेक्षित डाइजेस्ट (QR / लिंक)', dropH:'ZIP, वीडियो/फ़ोटो या .tsr यहाँ छोड़ें', dropM:'DualProof ZIP बंडल, मीडिया फ़ाइल या .tsr टोकन यहाँ ड्रैग करें', dropS:'बैच ZIP सत्यापन, SHA-256 मिलान और RFC 3161 .tsr DER विश्लेषण।', tsrH:'RFC 3161 टाइमस्टैम्प (.tsr) विश्लेषण', tsrNote:'ब्राउज़र DER विश्लेषण RFC 3161 स्थिति, SHA-256 मिलान और TSA समय की जांच करता है। पूर्ण X.509 CA सत्यापन हेतु OpenSSL चलाएँ:', resH:'सत्यापन परिणाम', kTake:'रिकॉर्ड ID', kUtc:'UTC समय', kManifest:'मैनिफ़ेस्ट SHA-256', kTrack:'ट्रैक SHA-256', thFile:'फ़ाइल / ट्रैक', thSize:'आकार', thSha:'गणना किया गया SHA-256', thStatus:'स्थिति', ok:'मेल खाया', bad:'असमान', info:'गणना पूर्ण' },
+  id: { title:'Verifikator Bukti 2.0', sub:'100% verifikasi lokal di browser — file tidak pernah diunggah.', print:'Cetak Bukti', qr:'Hash Diharapkan (QR / tautan)', dropH:'Letakkan ZIP, video/foto, atau .tsr', dropM:'Seret paket ZIP DualProof, file media, atau token .tsr ke sini', dropS:'Mendukung verifikasi massal ZIP, SHA-256, dan analisis DER RFC 3161 .tsr.', tsrH:'Analisis Stempel Waktu RFC 3161 (.tsr)', tsrNote:'Parsing DER memverifikasi status RFC 3161, kecocokan SHA-256, dan waktu TSA. Untuk rantai X.509 CA penuh, jalankan OpenSSL offline:', resH:'Hasil Verifikasi', kTake:'ID Rekaman', kUtc:'Waktu UTC', kManifest:'SHA-256 Manifes', kTrack:'SHA-256 Trek', thFile:'File / Trek', thSize:'Ukuran', thSha:'SHA-256 Terhitung', thStatus:'Status', ok:'COCOK', bad:'TIDAK COCOK', info:'TERHITUNG' },
+  tr: { title:'Kanıt Doğrulayıcı 2.0', sub:'Tarayıcıda %100 yerel doğrulama — hiçbir dosya sunucuya gönderilmez.', print:'Makbuzu Yazdır', qr:'Beklenen Özet (QR / bağlantı)', dropH:'ZIP, video/fotoğraf veya .tsr bırakın', dropM:'DualProof ZIP paketini, medya dosyasını veya .tsr belirtecini buraya sürükleyin', dropS:'Toplu ZIP doğrulama, SHA-256 eşleştirme ve RFC 3161 .tsr DER analizi.', tsrH:'RFC 3161 Zaman Damgası (.tsr) Analizi', tsrNote:'Tarayıcı DER analizi RFC 3161 durumunu, SHA-256 eşleşmesini ve TSA saatini doğrular. Tam X.509 CA zinciri için OpenSSL komutunu çalıştırın:', resH:'Doğrulama Sonuçları', kTake:'Kayıt Kimliği', kUtc:'UTC Saati', kManifest:'Manifest SHA-256', kTrack:'İz SHA-256', thFile:'Dosya / İz', thSize:'Boyut', thSha:'Hesaplanan SHA-256', thStatus:'Durum', ok:'EŞLEŞTİ', bad:'UYUŞMADI', info:'HESAPLANDI' },
+  he: { title:'מאמת ראיות 2.0', sub:'אימות מקומי 100% בדפדפן — אף קובץ לא נשלח לשרת.', print:'הדפס אישור', qr:'תקציר צפוי (QR / קישור)', dropH:'גרור ZIP, וידאו/תמונה או .tsr', dropM:'גרור לכאן חבילת ZIP של DualProof, קובץ מדיה או אסימון .tsr', dropS:'תומך באימות ZIP אצווה, השוואת SHA-256 וניתוח DER של RFC 3161 .tsr.', tsrH:'ניתוח חותמת זמן RFC 3161 (.tsr)', tsrNote:'ניתוח DER מאמת סטטוס RFC 3161, התאמת SHA-256 וזמן TSA. לאימות שרשרת X.509 CA מלאה הרץ את פקודת OpenSSL:', resH:'תוצאות אימות', kTake:'מזהה הקלטה', kUtc:'זמן UTC', kManifest:'SHA-256 מניפסט', kTrack:'SHA-256 רצועה', thFile:'קובץ / רצועה', thSize:'גודל', thSha:'SHA-256 מחושב', thStatus:'סטטוס', ok:'תואם', bad:'אי-התאמה', info:'חושב' }
+};
+
+let curLang = (navigator.language || 'en').toLowerCase().startsWith('zh') ? (navigator.language.toLowerCase().includes('tw')||navigator.language.toLowerCase().includes('hk')||navigator.language.toLowerCase().includes('hant') ? 'zh_Hant' : 'zh') : ((navigator.language || 'en').slice(0,2));
+if (!I18N[curLang]) curLang = 'en';
+const langSel = document.getElementById('langSel');
+langSel.value = curLang;
+function applyLang() {
+  const t = I18N[curLang] || I18N.en;
+  document.documentElement.lang = curLang.replace('_', '-');
+  document.documentElement.dir = (curLang === 'ar' || curLang === 'he') ? 'rtl' : 'ltr';
+  document.getElementById('tTitle').textContent = t.title;
+  document.getElementById('tSub').textContent = t.sub;
+  document.getElementById('btnPrint').textContent = t.print;
+  document.getElementById('tQrHead').textContent = t.qr;
+  document.getElementById('tDropHead').textContent = t.dropH;
+  document.getElementById('tDropMain').textContent = t.dropM;
+  document.getElementById('tDropHint').textContent = t.dropS;
+  document.getElementById('tTsrHead').textContent = t.tsrH;
+  document.getElementById('tTsrNoteText').textContent = t.tsrNote;
+  document.getElementById('tResHead').textContent = t.resH;
+  document.getElementById('kTake').textContent = t.kTake;
+  document.getElementById('kUtc').textContent = t.kUtc;
+  document.getElementById('kManifest').textContent = t.kManifest;
+  document.getElementById('kTrack').textContent = t.kTrack;
+  document.getElementById('thFile').textContent = t.thFile;
+  document.getElementById('thSize').textContent = t.thSize;
+  document.getElementById('thSha').textContent = t.thSha;
+  document.getElementById('thStatus').textContent = t.thStatus;
+}
+langSel.onchange = () => { curLang = langSel.value; applyLang(); };
+applyLang();
+
+// Parse QR query params
+const params = new URLSearchParams(location.search);
+const expected = {
+  take: params.get('take') || '',
+  m: (params.get('m') || '').toLowerCase(),
+  t: (params.get('t') || '').toLowerCase(),
+  u: params.get('u') || ''
+};
+if (expected.take || expected.m || expected.t) {
+  document.getElementById('qrCard').style.display = '';
+  document.getElementById('qTake').textContent = expected.take || '-';
+  document.getElementById('qUtc').textContent = expected.u || '-';
+  document.getElementById('qManifest').textContent = expected.m || '-';
+  document.getElementById('qTrack').textContent = expected.t || '-';
+}
+
+const hex = buf => Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2,'0')).join('');
+async function sha256Bytes(u8) {
+  const d = await crypto.subtle.digest('SHA-256', u8);
+  return hex(d);
+}
+function fmtBytes(n) {
+  if (n >= 1048576) return (n/1048576).toFixed(2) + ' MB';
+  if (n >= 1024) return (n/1024).toFixed(1) + ' KB';
+  return n + ' B';
+}
+
+// --- Pure JS ASN.1 DER Reader for RFC 3161 TimeStampResp (.tsr) ---
+function readDerNode(u8, pos) {
+  if (pos >= u8.length) return null;
+  const tag = u8[pos++];
+  let len = u8[pos++];
+  if (len & 0x80) {
+    const n = len & 0x7f;
+    len = 0;
+    for (let i = 0; i < n; i++) len = (len << 8) | u8[pos++];
+  }
+  const start = pos, end = pos + len;
+  const node = { tag, start, end, bytes: u8.subarray(start, end), children: [] };
+  const isConstructed = (tag & 0x20) !== 0;
+  if (isConstructed) {
+    let c = start;
+    while (c < end) {
+      const ch = readDerNode(u8, c);
+      if (!ch || ch.end <= c) break;
+      node.children.push(ch);
+      c = ch.end;
+    }
+  }
+  return node;
+}
+function decodeOid(u8) {
+  if (!u8.length) return '';
+  const out = [Math.floor(u8[0]/40), u8[0]%40];
+  let v = 0;
+  for (let i = 1; i < u8.length; i++) {
+    v = (v << 7) | (u8[i] & 0x7f);
+    if ((u8[i] & 0x80) === 0) { out.push(v); v = 0; }
+  }
+  return out.join('.');
+}
+function findNodes(node, pred, out=[]) {
+  if (!node) return out;
+  if (pred(node)) out.push(node);
+  for (const ch of node.children) findNodes(ch, pred, out);
+  return out;
+}
+function parseTsr(u8, expectedDigestHex) {
+  const root = readDerNode(u8, 0);
+  if (!root || root.tag !== 0x30 || root.children.length < 1) {
+    return { valid:false, err:'Not a valid ASN.1 DER TimeStampResp' };
+  }
+  // PKIStatusInfo
+  const statusInfo = root.children[0];
+  const statusVal = statusInfo.children[0]?.bytes[0] ?? 99;
+  const granted = statusVal === 0 || statusVal === 1;
+
+  // Locate encapsulated TSTInfo OCTET STRING (inside SignedData -> encapContentInfo [0] -> OCTET STRING)
+  let tstInfo = null;
+  const octets = findNodes(root, n => n.tag === 0x04 && n.bytes.length > 24);
+  for (const oct of octets) {
+    if (oct.bytes[0] === 0x30) {
+      const inner = readDerNode(oct.bytes, 0);
+      // TSTInfo: version INTEGER (1), policy OID, messageImprint SEQ, serial INTEGER, genTime GeneralizedTime
+      if (inner && inner.children.length >= 5 && inner.children[1].tag === 0x06 && inner.children[2].tag === 0x30) {
+        tstInfo = inner;
+        break;
+      }
+    }
+  }
+  let policyOid = '-', algOid = '-', digestHex = '', serialHex = '-', genTime = '-';
+  if (tstInfo) {
+    policyOid = decodeOid(tstInfo.children[1].bytes);
+    const mi = tstInfo.children[2];
+    if (mi.children[0]?.children[0]?.tag === 0x06) algOid = decodeOid(mi.children[0].children[0].bytes);
+    if (mi.children[1]?.tag === 0x04) digestHex = hex(mi.children[1].bytes).toLowerCase();
+    if (tstInfo.children[3]?.tag === 0x02) serialHex = hex(tstInfo.children[3].bytes);
+    const gtNode = tstInfo.children.find(c => c.tag === 0x18);
+    if (gtNode) {
+      const raw = new TextDecoder().decode(gtNode.bytes);
+      genTime = raw.length >= 14 ? `${raw.slice(0,4)}-${raw.slice(4,6)}-${raw.slice(6,8)}T${raw.slice(8,10)}:${raw.slice(10,12)}:${raw.slice(12,14)}Z` : raw;
+    }
+  }
+  // Extract readable TSA CN strings if present in signer cert
+  const utf8s = findNodes(root, n => (n.tag === 0x0C || n.tag === 0x13) && n.bytes.length >= 4 && n.bytes.length <= 64)
+    .map(n => new TextDecoder().decode(n.bytes)).filter(s => /tsa|timestamp|freetsa|digicert|sectigo|authority/i.test(s));
+  const tsaName = [...new Set(utf8s)].slice(0, 3).join(' · ') || 'RFC 3161 TSA';
+  const algName = algOid === '2.16.840.1.101.3.4.2.1' ? 'SHA-256 ('+algOid+')' : algOid;
+  const match = expectedDigestHex ? (digestHex === expectedDigestHex.toLowerCase()) : null;
+  return { valid: granted && !!tstInfo, granted, statusVal, policyOid, algName, digestHex, serialHex, genTime, tsaName, match };
+}
+
+function renderTsr(info, expectedDigest) {
+  document.getElementById('tsrCard').classList.remove('hide');
+  const badgeEl = document.getElementById('tsrBadge');
+  if (!info.valid) {
+    badgeEl.innerHTML = `<span class="badge bad">INVALID TSR (${info.err || 'status=' + info.statusVal})</span>`;
+  } else if (info.match === false) {
+    badgeEl.innerHTML = `<span class="badge bad">DIGEST MISMATCH</span>`;
+  } else if (info.match === true) {
+    badgeEl.innerHTML = `<span class="badge ok">RFC 3161 GRANTED &amp; DIGEST MATCH</span>`;
+  } else {
+    badgeEl.innerHTML = `<span class="badge warn">RFC 3161 GRANTED (PARSED)</span>`;
+  }
+  document.getElementById('tsrKv').innerHTML = `
+    <div class="k">TSA Signer</div><div class="mono">${esc(info.tsaName)}</div>
+    <div class="k">Authoritative UTC</div><div class="mono">${esc(info.genTime)}</div>
+    <div class="k">Hash Algorithm</div><div class="mono">${esc(info.algName)}</div>
+    <div class="k">Imprinted Digest</div><div class="mono">${esc(info.digestHex || '-')}</div>
+    ${expectedDigest ? `<div class="k">Expected Manifest</div><div class="mono">${esc(expectedDigest)}</div>` : ''}
+    <div class="k">Policy OID</div><div class="mono">${esc(info.policyOid)}</div>
+    <div class="k">Token Serial</div><div class="mono">${esc(info.serialHex)}</div>
+  `;
+  const dig = info.digestHex || expectedDigest || '<manifestSha256>';
+  document.getElementById('opensslCmd').textContent = `openssl ts -verify -in manifest.tsr -digest ${dig} -CAfile cacert.pem -untrusted tsa.crt`;
+}
+
+// --- Pure JS ZIP Reader (Central Directory + STORE/DEFLATE) ---
+async function readZipEntries(buf) {
+  const u8 = new Uint8Array(buf);
+  const dv = new DataView(buf);
+  // Find End of Central Directory (PK\x05\x06)
+  let eocd = -1;
+  for (let i = u8.length - 22; i >= Math.max(0, u8.length - 65558); i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error('Not a valid ZIP archive');
+  const cdCount = dv.getUint16(eocd + 10, true);
+  let pos = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder();
+  const entries = [];
+  for (let i = 0; i < cdCount; i++) {
+    if (dv.getUint32(pos, true) !== 0x02014b50) break;
+    const method = dv.getUint16(pos + 10, true);
+    const compSize = dv.getUint32(pos + 20, true);
+    const uncompSize = dv.getUint32(pos + 24, true);
+    const nameLen = dv.getUint16(pos + 28, true);
+    const extraLen = dv.getUint16(pos + 30, true);
+    const commLen = dv.getUint16(pos + 32, true);
+    const localOff = dv.getUint32(pos + 42, true);
+    const name = dec.decode(u8.subarray(pos + 46, pos + 46 + nameLen));
+    pos += 46 + nameLen + extraLen + commLen;
+    if (name.endsWith('/')) continue;
+    const lNameLen = dv.getUint16(localOff + 26, true);
+    const lExtraLen = dv.getUint16(localOff + 28, true);
+    const dataStart = localOff + 30 + lNameLen + lExtraLen;
+    const raw = u8.subarray(dataStart, dataStart + compSize);
+    entries.push({ name, method, compSize, uncompSize, raw });
+  }
+  return entries;
+}
+async function extractEntryBytes(entry) {
+  if (entry.method === 0) return entry.raw;
+  if (entry.method === 8 && typeof DecompressionStream !== 'undefined') {
+    const ds = new DecompressionStream('deflate-raw');
+    const stream = new Blob([entry.raw]).stream().pipeThrough(ds);
+    return new Uint8Array(await new Response(stream).arrayBuffer());
+  }
+  throw new Error('Unsupported ZIP compression method: ' + entry.method);
+}
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+async function handleFiles(fileList) {
+  const files = Array.from(fileList || []);
+  if (!files.length) return;
+  const status = document.getElementById('statusMsg');
+  const tbody = document.getElementById('resBody');
+  const resCard = document.getElementById('resultsCard');
+  tbody.innerHTML = '';
+  document.getElementById('tsrCard').classList.add('hide');
+  status.textContent = 'Hashing locally...';
+  let okCnt = 0, badCnt = 0, totalCnt = 0;
+
+  for (const f of files) {
+    const lower = f.name.toLowerCase();
+    if (lower.endsWith('.tsr')) {
+      const u8 = new Uint8Array(await f.arrayBuffer());
+      const info = parseTsr(u8, expected.m);
+      renderTsr(info, expected.m);
+      continue;
+    }
+    if (lower.endsWith('.zip')) {
+      status.textContent = `Reading ZIP archive ${f.name} (${fmtBytes(f.size)})...`;
+      const buf = await f.arrayBuffer();
+      const entries = await readZipEntries(buf);
+      // Map expected hashes from meta.json and case_manifest.json inside the ZIP
+      const expectedByEntry = {};
+      const manifestByDir = {};
+      for (const e of entries) {
+        if (e.name.endsWith('meta.json')) {
+          try {
+            const meta = JSON.parse(new TextDecoder().decode(await extractEntryBytes(e)));
+            const dir = e.name.slice(0, e.name.length - 'meta.json'.length);
+            if (meta.manifestSha256) manifestByDir[dir] = meta.manifestSha256.toLowerCase();
+            for (const tr of (meta.tracks || [])) {
+              if (tr.file && tr.sha256) expectedByEntry[dir + tr.file] = tr.sha256.toLowerCase();
+            }
+            for (const mk of (meta.markers || [])) {
+              if (mk.frameFile && mk.frameSha256) expectedByEntry[dir + mk.frameFile] = mk.frameSha256.toLowerCase();
+            }
+          } catch (_) {}
+        } else if (e.name.endsWith('case_manifest.json')) {
+          try {
+            const cm = JSON.parse(new TextDecoder().decode(await extractEntryBytes(e)));
+            for (const r of (cm.records || [])) {
+              for (const la of (r.liteArtifacts || [])) {
+                if (la.entry && la.liteSha256) expectedByEntry[la.entry] = la.liteSha256.toLowerCase();
+              }
+            }
+          } catch (_) {}
+        }
+      }
+      for (const e of entries) {
+        const bytes = await extractEntryBytes(e);
+        if (e.name.endsWith('.tsr')) {
+          const dir = e.name.slice(0, e.name.lastIndexOf('/') + 1);
+          const expM = manifestByDir[dir] || expected.m;
+          renderTsr(parseTsr(bytes, expM), expM);
+        }
+        const digest = await sha256Bytes(bytes);
+        const exp = expectedByEntry[e.name] || '';
+        const st = exp ? (digest === exp ? 'ok' : 'bad') : 'info';
+        if (st === 'ok') okCnt++;
+        if (st === 'bad') badCnt++;
+        totalCnt++;
+        addRow(tbody, e.name, bytes.length, digest, st, exp);
+      }
+      continue;
+    }
+    const u8 = new Uint8Array(await f.arrayBuffer());
+    const digest = await sha256Bytes(u8);
+    let st = 'info', exp = '';
+    if (expected.t && digest === expected.t) { st = 'ok'; exp = expected.t; okCnt++; }
+    else if (expected.m && digest === expected.m) { st = 'ok'; exp = expected.m; okCnt++; }
+    else if (expected.t) { st = 'bad'; exp = expected.t; badCnt++; }
+    totalCnt++;
+    addRow(tbody, f.name, u8.length, digest, st, exp);
+  }
+
+  if (totalCnt > 0) {
+    resCard.classList.remove('hide');
+    document.getElementById('summaryBadges').innerHTML =
+      `<span class="badge ok">${okCnt} VERIFIED</span> ` +
+      (badCnt > 0 ? `<span class="badge bad">${badCnt} MISMATCH</span> ` : '') +
+      `<span class="badge warn">${totalCnt} FILES INSPECTED</span>`;
+    document.getElementById('receiptStamp').textContent =
+      `Verified locally in browser at ${new Date().toISOString()} · DualProof Verifier 2.0`;
+  }
+  status.textContent = '';
+}
+
+function addRow(tbody, name, sz, digest, st, exp) {
+  const t = I18N[curLang] || I18N.en;
+  const cls = st === 'ok' ? 'ok' : (st === 'bad' ? 'bad' : 'warn');
+  const lbl = st === 'ok' ? t.ok : (st === 'bad' ? t.bad : t.info);
+  const tr = document.createElement('tr');
+  tr.innerHTML = `<td class="mono">${esc(name)}</td><td>${fmtBytes(sz)}</td><td class="mono">${esc(digest)}${st==='bad'&&exp?`<br><span style="color:var(--bad)">exp: ${esc(exp)}</span>`:''}</td><td><span class="badge ${cls}">${lbl}</span></td>`;
+  tbody.appendChild(tr);
+}
+
+const dz = document.getElementById('dropZone');
+const fi = document.getElementById('fileInput');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('drag'); handleFiles(e.dataTransfer.files); });
+fi.addEventListener('change', e => handleFiles(e.target.files));
+</script>
+</body>
+</html>
